@@ -1,0 +1,179 @@
+﻿@model IEnumerable<DemoUXCOMEX.Domain.Entities.Customer>
+
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    .card-custom {
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.05);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+        .card-custom:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+    .section-title {
+        font-weight: 700;
+        font-size: 1.6rem;
+        color: #0dcaf0;
+    }
+
+    .btn-lg {
+        border-radius: 0.6rem;
+    }
+
+    .table > :not(caption) > * > * {
+        background-color: transparent !important;
+    }
+
+    .table th {
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .table td, .table th {
+        vertical-align: middle;
+    }
+
+    .btn-outline-info, .btn-outline-warning, .btn-outline-danger {
+        border-radius: 0.4rem;
+    }
+</style>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="section-title mb-0">
+            <i class="bi bi-people"></i> Clientes
+        </h2>
+        <a asp-action="Create" class="btn btn-info btn-lg text-white shadow-sm px-4">
+            <i class="bi bi-person-plus"></i> Novo Cliente
+        </a>
+    </div>
+
+    <form method="get" asp-action="Index" class="mb-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control form-control-lg border-info shadow-sm"
+                       placeholder="Pesquisar por nome ou e-mail..." />
+            </div>
+            <div class="col-md-4 d-flex">
+                <button type="submit" class="btn btn-info text-white btn-lg me-2 shadow-sm">
+                    <i class="bi bi-search"></i> Pesquisar
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-lg shadow-sm">
+                    <i class="bi bi-x-circle"></i> Limpar
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card card-custom">
+        <div class="card-header bg-info bg-gradient text-white py-3 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-list-check"></i> Lista de Clientes
+            </h5>
+            <span class="badge bg-light text-info fs-6 fw-bold px-3">
+                @(Model?.Count() ?? 0) registros
+            </span>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light border-bottom border-2 border-info text-info">
+                        <tr>
+                            <th class="ps-4 fw-semibold">Nome</th>
+                            <th class="fw-semibold">E-mail</th>
+                            <th class="fw-semibold">Telefone</th>
+                            <th class="fw-semibold">Data de Cadastro</th>
+                            <th class="fw-semibold text-center" style="width: 180px;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var c in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-semibold">@c.Name</td>
+                                    <td>@c.Email</td>
+                                    <td>@c.Phone</td>
+                                    <td>@c.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-info shadow-sm" title="Detalhes">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-warning shadow-sm" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger shadow-sm delete-btn" data-id="@c.Id" title="Excluir">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="bi bi-emoji-frown fs-3 d-block mb-2"></i>
+                                    Nenhum cliente encontrado.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $('.delete-btn').click(function () {
+            const id = $(this).data('id');
+            Swal.fire({
+                title: 'Excluir Cliente?',
+                text: 'Essa ação não pode ser desfeita!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sim, excluir',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#dc3545'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.post(`/Customers/Delete/${id}`)
+                        .done(() => {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Excluído!',
+                                text: 'O cliente foi removido com sucesso.',
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+                            setTimeout(() => location.reload(), 1600);
+                        })
+                        .fail(() => {
+                            Swal.fire('Erro', 'Não foi possível excluir o cliente.', 'error');
+                        });
+                }
+            });
+        });
+    </script>
+}

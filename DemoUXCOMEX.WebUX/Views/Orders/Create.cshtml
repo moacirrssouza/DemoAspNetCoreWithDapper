@@ -1,0 +1,240 @@
+﻿@model DemoUXCOMEX.WebUX.Models.OrderCreateViewModel
+
+@{
+    ViewData["Title"] = "Novo Pedido";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    .card-custom {
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.05);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .card-custom:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-title {
+        font-weight: 700;
+        font-size: 1.6rem;
+        color: #198754;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #198754;
+    }
+
+    .btn-lg {
+        border-radius: 0.6rem;
+    }
+
+    .table > :not(caption) > * > * {
+        background-color: transparent !important;
+    }
+
+    .table th {
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        color: #198754;
+        background-color: #f8f9fa;
+    }
+
+    .table td, .table th {
+        vertical-align: middle;
+    }
+
+    .btn-outline-primary, .btn-outline-danger {
+        border-radius: 0.4rem;
+    }
+
+    .total-box {
+        background: linear-gradient(90deg, #f8fff9, #e9f7ef);
+        border: 1px solid #d3f3dc;
+        border-radius: 0.6rem;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+</style>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="section-title mb-0">
+            <i class="bi bi-receipt"></i> Novo Pedido
+        </h2>
+    </div>
+
+    <div class="card card-custom">
+        <div class="card-header bg-success bg-gradient text-white py-3 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-cart-plus"></i> Informações do Pedido
+            </h5>
+        </div>
+
+        <div class="card-body px-5 py-4">
+            <form asp-action="Create" method="post" id="orderForm">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="CustomerId" class="form-label">
+                            <i class="bi bi-person me-1"></i> Cliente
+                        </label>
+                        <select asp-for="CustomerId" class="form-select shadow-sm" required>
+                            <option value="">Selecione...</option>
+                            @foreach (var c in Model.Customers)
+                            {
+                                <option value="@c.Id">@c.Name (@c.Email)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="OrderDate" class="form-label">
+                            <i class="bi bi-calendar3 me-1"></i> Data do Pedido
+                        </label>
+                        <input asp-for="OrderDate" type="date" class="form-control shadow-sm" required />
+                        <span asp-validation-for="OrderDate" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-semibold mb-0 text-success">
+                        <i class="bi bi-bag"></i> Itens do Pedido
+                    </h5>
+                    <button type="button" id="addItem" class="btn btn-outline-primary btn-sm shadow-sm">
+                        <i class="bi bi-plus-circle"></i> Adicionar Item
+                    </button>
+                </div>
+
+                <div class="table-responsive mb-3">
+                    <table class="table table-hover align-middle border rounded-3 shadow-sm" id="itemsTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 40%">Produto</th>
+                                <th style="width: 15%">Qtd</th>
+                                <th style="width: 20%">Valor Unit.</th>
+                                <th style="width: 20%">Subtotal</th>
+                                <th style="width: 5%"></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end align-items-center total-box p-3 mt-3">
+                    <h5 class="mb-0 me-3 text-muted">Total:</h5>
+                    <h4 class="text-success fw-bold mb-0">R$ <span id="total">0,00</span></h4>
+                </div>
+
+                <div class="mt-5 text-end">
+                    <button type="submit" class="btn btn-success btn-lg shadow-sm px-4 me-2">
+                        <i class="bi bi-check-circle"></i> Salvar Pedido
+                    </button>
+                    <a asp-action="Index" class="btn btn-light btn-lg shadow-sm px-4">
+                        <i class="bi bi-x-circle"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    @{
+        var jsonOptions = new System.Text.Json.JsonSerializerOptions
+        {
+            PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
+        };
+        var productsJson = System.Text.Json.JsonSerializer.Serialize(
+            Model.Products ?? new List<DemoUXCOMEX.Domain.Entities.Product>(),
+            jsonOptions
+        );
+    }
+
+    <script>
+        var products = @Html.Raw(productsJson);
+        let idx = 0;
+
+        function rowHtml(i) {
+            let options = '<option value="">-- selecione --</option>';
+            products.forEach(p => {
+                options += `
+                    <option value="${p.id}" data-price="${p.price}" data-stock="${p.stock}">
+                        ${p.name} (Estoque: ${p.stock})
+                    </option>`;
+            });
+
+            return `
+                <tr>
+                    <td>
+                        <select name="Items[${i}].ProductId" class="form-select shadow-sm product-select" required>
+                            ${options}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="Items[${i}].Quantity" class="form-control shadow-sm text-center qty"
+                            value="1" min="1" required />
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" name="Items[${i}].UnitPrice"
+                            class="form-control shadow-sm text-end price" readonly />
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" name="Items[${i}].Subtotal"
+                            class="form-control shadow-sm text-end subtotal" readonly />
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger remove shadow-sm">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </td>
+                </tr>`;
+        }
+
+        $('#addItem').click(function () {
+            $('#itemsTable tbody').append(rowHtml(idx++));
+        });
+
+        $('#itemsTable').on('change', '.product-select', function () {
+            const $row = $(this).closest('tr');
+            const price = parseFloat($(this).find(':selected').data('price')) || 0;
+            $row.find('.price').val(price.toFixed(2));
+            updateSubtotal($row);
+        });
+
+        $('#itemsTable').on('input', '.qty', function () {
+            updateSubtotal($(this).closest('tr'));
+        });
+
+        $('#itemsTable').on('click', '.remove', function () {
+            $(this).closest('tr').remove();
+            updateTotal();
+        });
+
+        function updateSubtotal($row) {
+            const qty = parseFloat($row.find('.qty').val()) || 0;
+            const price = parseFloat($row.find('.price').val()) || 0;
+            const subtotal = qty * price;
+            $row.find('.subtotal').val(subtotal.toFixed(2));
+            updateTotal();
+        }
+
+        function updateTotal() {
+            let total = 0;
+            $('.subtotal').each(function () {
+                total += parseFloat($(this).val()) || 0;
+            });
+            $('#total').text(total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        }
+    </script>
+}

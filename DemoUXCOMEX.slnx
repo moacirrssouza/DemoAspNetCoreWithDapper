@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="DemoUXCOMEX.Domain/DemoUXCOMEX.Domain.csproj" />
+    <Project Path="DemoUXCOMEX.Infrastructure/DemoUXCOMEX.Infrastructure.csproj" />
+    <Project Path="DemoUXCOMEX.WebUX/DemoUXCOMEX.WebUX.csproj" />
+  </Folder>
+</Solution>

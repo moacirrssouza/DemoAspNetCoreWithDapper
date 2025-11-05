@@ -1,0 +1,114 @@
+﻿@model DemoUXCOMEX.Domain.Entities.Product
+
+@{
+    ViewData["Title"] = "Detalhes do Produto";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    .card-custom {
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.05);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .card-custom:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .info-box {
+        border-radius: 0.6rem;
+        padding: 1rem 1.25rem;
+        background-color: #f8f9fa;
+        transition: background-color 0.2s ease;
+    }
+
+    .info-box:hover {
+        background-color: #fff9e6;
+    }
+
+    h6 {
+        font-weight: 600;
+        color: #6c757d;
+    }
+
+    .badge-custom {
+        font-size: 0.95rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-warning mb-0">
+            <i class="bi bi-box-seam"></i> Detalhes do Produto
+        </h2>
+    </div>
+
+    <div class="card card-custom">
+        <div class="card-header bg-warning bg-gradient text-white rounded-top-4 d-flex align-items-center py-3 px-4">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-box me-2"></i> Informações do Produto
+            </h5>
+        </div>
+
+        <div class="card-body px-5 py-4">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="info-box shadow-sm">
+                        <h6><i class="bi bi-hash me-1"></i> Código</h6>
+                        <p class="mb-0">@Model.Id</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-box shadow-sm">
+                        <h6><i class="bi bi-tag me-1"></i> Nome</h6>
+                        <p class="mb-0">@Model.Name</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-box shadow-sm">
+                        <h6><i class="bi bi-card-text me-1"></i> Descrição</h6>
+                        <p class="mb-0">@Model.Description</p>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="info-box shadow-sm">
+                        <h6><i class="bi bi-currency-dollar me-1"></i> Preço</h6>
+                        <span class="badge bg-warning text-dark badge-custom">
+                            R$ @Model.Price.ToString("N2")
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="info-box shadow-sm">
+                        <h6><i class="bi bi-stack me-1"></i> Estoque</h6>
+                        <span class="badge bg-light text-dark badge-custom">@Model.Stock</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-5">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-lg text-white shadow-sm px-4 me-3">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-lg shadow-sm px-4">
+                    <i class="bi bi-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
